@@ -217,6 +217,7 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
   border-radius: inherit;
   background: conic-gradient(from var(--angle), #fff, hsl(var(--a) 100% 70%), hsl(var(--b) 100% 70%), #fff);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   animation: turn 3s linear infinite;
@@ -289,6 +290,76 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
 .note p::first-letter { text-transform: uppercase; }
 footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 70ch; }
 
+.meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.meta:empty { display: none; }
+.meta .tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .28rem .65rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  color: var(--muted);
+  backdrop-filter: blur(8px);
+}
+.meta .tag b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.meta .tag.vpn { border-color: hsl(0 85% 65% / .6); color: #ffb4b4; }
+.meta .tag.safe { border-color: hsl(150 70% 55% / .5); color: #9be8c0; }
+.card { cursor: pointer; }
+
+#profile { width: min(92vw, 440px); }
+.profile-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  padding: 1.4rem;
+  border-radius: 18px;
+  border: 1px solid hsl(0 0% 100% / .22);
+  background: linear-gradient(120deg, hsl(var(--a, 210) 70% 16%), hsl(var(--b, 280) 70% 22%));
+}
+.profile-close {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.profile-close:hover { background: hsl(var(--a, 210) 80% 45% / .5); }
+.profile-close:focus-visible { outline: 2px solid hsl(var(--a, 210) 100% 70%); outline-offset: 2px; }
+.profile-head { display: flex; align-items: center; gap: .8rem; padding-right: 2rem; }
+.profile-head .flag { width: 34px; height: 34px; border-radius: 8px; }
+.profile-head h3 { font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+.profile-head p { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; margin: 0; font-size: .85rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts dd.vpn-yes { color: #ffb4b4; }
+.facts dd.vpn-no { color: #9be8c0; }
+.profile-fp summary { cursor: pointer; color: var(--muted); font-size: .82rem; }
+.profile-fp summary:focus-visible { outline: 2px solid hsl(var(--a, 210) 100% 70%); outline-offset: 2px; }
+.profile-fp pre {
+  margin-top: .5rem;
+  padding: .6rem;
+  border-radius: 10px;
+  background: hsl(0 0% 0% / .4);
+  font-size: .72rem;
+  line-height: 1.45;
+  overflow: auto;
+  max-height: 260px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 @media (min-width: 960px) {
   .layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
   .wall { position: sticky; top: .75rem; max-height: calc(100dvh - 1.5rem); }
@@ -318,6 +389,7 @@ footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 
     <small>You are</small>
     <strong id="you">Reading the signals</strong>
     <div class="where" id="where"></div>
+    <div class="meta" id="meta"></div>
   </section>
   <div class="layout">
     <section aria-label="Visitors">
@@ -347,12 +419,29 @@ footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 
       <ul class="notes" id="notes"></ul>
     </aside>
   </div>
-  <footer>Names come from a one-way hash of browser traits and network address. Only your country is shared, never the address. Comments accept only a fixed list of friendly words, and the database itself rejects anything else. Repeat visits count once every 30 minutes.</footer>
+  <footer>Names come from a one-way hash of browser traits and network address. Your country, region, city, timezone, browser, operating system, device type, VPN status and a full fingerprint are recorded. Only a rough location is shared, never your exact address. Comments accept only a fixed list of friendly words, and the database itself rejects anything else. Repeat visits count once every 30 minutes.</footer>
 </main>
 <dialog id="about" aria-label="What is this">
   <div class="about-body">
     <p>This is just a experiment to see something, this is anonymous experiment, but nothing to worry.</p>
     <button class="about-close" id="about-close" type="button">Close</button>
+  </div>
+</dialog>
+<dialog id="profile" aria-label="Visitor profile">
+  <div class="profile-body">
+    <button class="profile-close" id="profile-close" type="button" aria-label="Close profile">&times;</button>
+    <div class="profile-head">
+      <img id="profile-flag" class="flag" alt="" hidden>
+      <div>
+        <h3 id="profile-name"></h3>
+        <p id="profile-loc"></p>
+      </div>
+    </div>
+    <dl class="facts" id="profile-facts"></dl>
+    <details class="profile-fp">
+      <summary>Fingerprint</summary>
+      <pre id="profile-fp"></pre>
+    </details>
   </div>
 </dialog>
 <script>
@@ -367,8 +456,8 @@ const CONFIG = {
   commentCooldownMs: 30000,
   commentLimit: 50,
   commentMaxLength: 100,
-  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"],
-  geoSources: ["https://www.cloudflare.com/cdn-cgi/trace", "https://api.country.is/"]
+  geoSource: "https://ipwho.is/",
+  geoFallback: "https://api.country.is/"
 }
 
 const SAFE_WORDS = "a about absolutely again all also always am amazing amber and animated animation animations arctic are art artistic as awesome back badger be beacon best better blazing boss brave bright brilliant build built but by bye calm can champion cheers cipher clean clever cobalt code coding color colorful colors comet comment comments community congrats congratulations cool cosmic could creative crimson crystal curious cyber day definitely design designed developer did different do does done dragon dream dreams drifter each earth echo effort electric ember energy enjoy enjoyed enjoying epic evening every everybody everyone excellent experiment falcon fantastic fascinating fast favorite favourite feature features feel feels first flower flowers folks for forest fox fresh friendly from frozen fun funny future galaxy game genius gentle get glacier glad glow glowing go going golden good got gradient gradients great greetings guys had haha happy has have hawk hello here hero hey hi hooray how i idea ideas impressive in indeed inspired inspiring interesting internet is it its ivory jade job joy joyful just keep kind kindness koala last laugh laughing learn learned learning legend legendary let lets light lights like liked look looks lot lots lotus lovely lunar lynx made magic magical make making mantis many meteor misty moon more morning mountain much music my mysterious mystic name names nebula neon new next nice night nimble ninja nova now obsidian ocean of ok okay on or orbit original otter our page panda peace pegasus people perfect phoenix pilot pixel planet power project proud quantum quasar quick radiant rainbow random ranger raven read reading really respect result results river rover saw scarlet sea see shiny silent simple site sky smart smile smooth so solar song songs sonic space sparrow sphinx star stars stellar strong stuff style stylish sun super superb support sure surprising swift team thank thanks that the theme there these thing things this those tiger time titan to today too top totally tree truly try turbo unique universe update updates use velvet very vibe vibes violet visit visited visiting visitor visitors voyager wall was we web website weekend welcome well what wild will winner with wizard wolf wonderful work working works world would wow yay yeah yes yeti you your zephyr".split(" ")
@@ -377,8 +466,6 @@ const NOUNS = ["Falcon", "Panda", "Comet", "Wizard", "Tiger", "Nebula", "Raven",
 
 const DATABASE = CONFIG.dbUrl.trim().replace(/\/+$/, "")
 const SAFE = new Set(SAFE_WORDS)
-const IP_PATTERN = /(?:^ip=|"ip":")([^"\n]+)/m
-const COUNTRY_PATTERN = /(?:^loc=|"country":")([A-Z]{2})/m
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
 const $ = id => document.getElementById(id)
 const now = { ".sv": "timestamp" }
@@ -410,17 +497,37 @@ async function sha256(text) {
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("")
 }
 
-async function lookup(sources, pattern) {
-  for (const source of sources) {
-    try {
-      const response = await fetch(source, { signal: AbortSignal.timeout(3000) })
-      const match = (await response.text()).match(pattern)
-      if (match) return match[1]
-    } catch {
-      continue
+async function lookupGeo() {
+  try {
+    const response = await fetch(CONFIG.geoSource, { signal: AbortSignal.timeout(4000) })
+    const data = await response.json()
+    if (data && data.success !== false && (data.country_code || data.country)) {
+      const code = String(data.country_code || "").toUpperCase()
+      return {
+        ip: String(data.ip || ""),
+        country: /^[A-Z]{2}$/.test(code) ? code : "",
+        region: String(data.region || ""),
+        city: String(data.city || ""),
+        timezone: String(data.timezone?.id || ""),
+        vpn: false,
+        datacenter: false,
+        isp: String(data.connection?.isp || data.connection?.org || "")
+      }
     }
+  } catch {
+    /* fall through */
   }
-  return ""
+  try {
+    const response = await fetch(CONFIG.geoFallback, { signal: AbortSignal.timeout(4000) })
+    const data = await response.json()
+    if (data && data.country) {
+      const code = String(data.country).toUpperCase()
+      return { ip: String(data.ip || ""), country: /^[A-Z]{2}$/.test(code) ? code : "", region: "", city: "", timezone: "", vpn: false, datacenter: false, isp: "" }
+    }
+  } catch {
+    /* fall through */
+  }
+  return { ip: "", country: "", region: "", city: "", timezone: "", vpn: false, datacenter: false, isp: "" }
 }
 
 function gpuRenderer() {
@@ -429,20 +536,122 @@ function gpuRenderer() {
   return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ""
 }
 
+function canvasFingerprint() {
+  try {
+    const canvas = document.createElement("canvas")
+    canvas.width = 220
+    canvas.height = 60
+    const context = canvas.getContext("2d")
+    context.textBaseline = "top"
+    context.font = "14px 'Arial'"
+    context.fillStyle = "#f60"
+    context.fillRect(0, 0, 110, 24)
+    context.fillStyle = "#069"
+    context.fillText("Visitor fp \u{1F512}", 2, 15)
+    context.fillStyle = "rgba(102,204,0,0.7)"
+    context.fillText("Visitor fp \u{1F512}", 4, 17)
+    return canvas.toDataURL()
+  } catch {
+    return ""
+  }
+}
+
+function osName() {
+  const ua = navigator.userAgent
+  if (/Windows NT 10/.test(ua)) return "Windows 10/11"
+  if (/Windows NT 6\.3/.test(ua)) return "Windows 8.1"
+  if (/Windows NT 6\.2/.test(ua)) return "Windows 8"
+  if (/Windows NT 6\.1/.test(ua)) return "Windows 7"
+  if (/Windows/.test(ua)) return "Windows"
+  if (/iPhone|iPod/.test(ua)) return "iOS"
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPadOS"
+  if (/Android/.test(ua)) return "Android"
+  if (/Mac OS X|Macintosh/.test(ua)) return "macOS"
+  if (/CrOS/.test(ua)) return "ChromeOS"
+  if (/Linux/.test(ua)) return "Linux"
+  return "Unknown"
+}
+
+function browserName() {
+  const ua = navigator.userAgent
+  let name = "Unknown"
+  let version = ""
+  const match = (re) => (ua.match(re) || [])[1] || ""
+  if (/Edg\//.test(ua)) { name = "Edge"; version = match(/Edg\/([\d.]+)/) }
+  else if (/OPR\//.test(ua)) { name = "Opera"; version = match(/OPR\/([\d.]+)/) }
+  else if (/Firefox\//.test(ua)) { name = "Firefox"; version = match(/Firefox\/([\d.]+)/) }
+  else if (/Chrome\//.test(ua)) { name = "Chrome"; version = match(/Chrome\/([\d.]+)/) }
+  else if (/Version\/.*Safari\//.test(ua)) { name = "Safari"; version = match(/Version\/([\d.]+)/) }
+  else if (/Safari\//.test(ua)) { name = "Safari"; version = match(/Safari\/([\d.]+)/) }
+  return version ? `${name} ${version.split(".")[0]}` : name
+}
+
+function deviceType() {
+  const ua = navigator.userAgent
+  const touch = navigator.maxTouchPoints > 1
+  const short = Math.min(screen.width, screen.height)
+  if (/SmartTV|SMART-TV|NetCast|HbbTV|AppleTV|GoogleTV|Tizen|Web0S|BRAVIA/i.test(ua)) return "TV"
+  if (/Xbox|PlayStation|Nintendo|Dolphin|WiiU/i.test(ua)) return "Console"
+  if (/iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua) || (touch && short >= 600)) return "Tablet"
+  if (/Mobi|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua) || (touch && short < 600)) return "Phone"
+  return "Desktop"
+}
+
 async function identify() {
-  const [ip, country] = await Promise.all([lookup(CONFIG.ipSources, IP_PATTERN), lookup(CONFIG.geoSources, COUNTRY_PATTERN)])
+  const geo = await lookupGeo()
+  const canvas = canvasFingerprint()
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+  const timezone = browserZone || geo.timezone || ""
+  const zoneMismatch = Boolean(geo.timezone && browserZone && geo.timezone !== browserZone)
+  const hosting = /host|cloud|server|data ?center|virtual|vpn|proxy|digitalocean|amazon|aws|google|microsoft|azure|ovh|hetzner|vultr|linode|colo|leaseweb|m247|cdn|tor\b/i.test(geo.isp)
+  const vpn = geo.vpn || zoneMismatch || hosting
+  const gpu = gpuRenderer()
+  const os = osName()
+  const browser = browserName()
+  const device = deviceType()
+  const fingerprint = {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    vendor: navigator.vendor,
+    language: navigator.language,
+    languages: (navigator.languages || []).join(","),
+    screen: `${screen.width}x${screen.height}`,
+    available: `${screen.availWidth}x${screen.availHeight}`,
+    colorDepth: screen.colorDepth,
+    pixelRatio: devicePixelRatio,
+    cores: navigator.hardwareConcurrency,
+    memory: navigator.deviceMemory,
+    touchPoints: navigator.maxTouchPoints,
+    timezone,
+    ipTimezone: geo.timezone,
+    vpn,
+    gpu,
+    canvas: canvas ? await sha256(canvas).then(hash => hash.slice(0, 16)) : "",
+    webdriver: Boolean(navigator.webdriver),
+    cookies: navigator.cookieEnabled,
+    doNotTrack: navigator.doNotTrack,
+    pdfViewer: navigator.pdfViewerEnabled,
+    connection: navigator.connection ? [navigator.connection.effectiveType, navigator.connection.downlink ? `${navigator.connection.downlink}Mbps` : "", navigator.connection.rtt ? `${navigator.connection.rtt}ms` : ""].filter(Boolean).join(" ") : "",
+    os,
+    browser,
+    device
+  }
   const traits = [
-    ip,
+    geo.ip,
     navigator.userAgent,
-    navigator.language,
-    navigator.languages?.join(","),
-    navigator.platform,
-    navigator.hardwareConcurrency,
-    navigator.deviceMemory,
-    navigator.maxTouchPoints,
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-    `${screen.width}x${screen.height}x${screen.colorDepth}@${devicePixelRatio}`,
-    gpuRenderer()
+    fingerprint.platform,
+    fingerprint.languages,
+    fingerprint.screen,
+    fingerprint.available,
+    fingerprint.colorDepth,
+    fingerprint.pixelRatio,
+    fingerprint.cores,
+    fingerprint.memory,
+    fingerprint.touchPoints,
+    timezone,
+    gpu,
+    fingerprint.canvas,
+    fingerprint.webdriver
   ]
   const hash = await sha256(traits.join("|"))
   const pick = (from, to) => parseInt(hash.slice(from, to), 16)
@@ -450,7 +659,18 @@ async function identify() {
   const hueA = pick(40, 43) % 360
   return {
     id,
-    country: country === "XX" ? "" : country,
+    country: geo.country,
+    region: geo.region,
+    city: geo.city,
+    timezone,
+    vpn,
+    datacenter: hosting,
+    isp: geo.isp,
+    ip: geo.ip,
+    browser,
+    os,
+    device,
+    fingerprint,
     name: `${ADJECTIVES[pick(32, 36) % ADJECTIVES.length]} ${NOUNS[pick(36, 40) % NOUNS.length]} ${id.slice(0, 8).toUpperCase()}`,
     hueA,
     hueB: (hueA + 50 + pick(43, 45) % 140) % 360
@@ -480,7 +700,15 @@ const remote = {
   },
   async create(visitor, onRetry) {
     const record = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 }
+    record.br = visitor.browser
+    record.os = visitor.os
+    record.dv = visitor.device
+    record.vp = visitor.vpn
+    record.fp = JSON.stringify(visitor.fingerprint)
     if (visitor.country) record.c = visitor.country
+    if (visitor.region) record.r = visitor.region
+    if (visitor.city) record.ci = visitor.city
+    if (visitor.timezone) record.tz = visitor.timezone
     for (let attempt = 1; attempt <= CONFIG.joinAttempts; attempt++) {
       try {
         await this.call("", "PATCH", { [`visitors/${visitor.id}`]: record, gate: now })
@@ -498,6 +726,14 @@ const remote = {
     if (Date.now() - known.l < CONFIG.cooldownMs) return
     const update = { l: now, v: increment }
     if (visitor.country && !known.c) update.c = visitor.country
+    if (!known.r && visitor.region) update.r = visitor.region
+    if (!known.ci && visitor.city) update.ci = visitor.city
+    if (!known.tz && visitor.timezone) update.tz = visitor.timezone
+    if (!known.br && visitor.browser) update.br = visitor.browser
+    if (!known.os && visitor.os) update.os = visitor.os
+    if (!known.dv && visitor.device) update.dv = visitor.device
+    if (known.vp === undefined) update.vp = visitor.vpn
+    if (!known.fp) update.fp = JSON.stringify(visitor.fingerprint)
     try {
       await this.call(`visitors/${visitor.id}`, "PATCH", update)
     } catch (error) {
@@ -575,7 +811,7 @@ function createCard() {
   left.append(flag, visits)
   info.append(left, seen)
   element.append(name, info)
-  return { element, name, flag, visits, seen, key: "", code: "" }
+  return { element, name, flag, visits, seen, key: "", code: "", id: "" }
 }
 
 function isVisitor(row) {
@@ -656,6 +892,10 @@ function render(visitors) {
     card.element.style.setProperty("--a", Number(row.a) % 360)
     card.element.style.setProperty("--b", Number(row.b) % 360)
     card.element.classList.toggle("me", row.id === selfId)
+    card.id = row.id
+    card.element.dataset.id = row.id
+    card.element.setAttribute("role", "button")
+    card.element.setAttribute("tabindex", "0")
     card.name.textContent = String(row.n).slice(0, 60)
     card.key = `${card.name.textContent} ${code ? countryName(code) : ""}`.toLowerCase()
     card.visits.textContent = `${Number(row.v).toLocaleString()} ${row.v === 1 ? "visit" : "visits"}`
@@ -715,6 +955,72 @@ function renderNotes(comments) {
   if (!rows.length && !list.querySelector(".empty")) list.innerHTML = '<li class="empty">Nothing here yet. Be the first.</li>'
   if (rows.length) list.querySelector(".empty")?.remove()
   notesLoaded = true
+}
+
+function profileFacts(row) {
+  const facts = $("profile-facts")
+  facts.replaceChildren()
+  const add = (label, value, node) => {
+    if (!node && (value === "" || value == null)) return
+    const dt = document.createElement("dt")
+    dt.textContent = label
+    const dd = document.createElement("dd")
+    if (node) dd.append(node)
+    else dd.textContent = String(value)
+    facts.append(dt, dd)
+  }
+  const code = /^[A-Z]{2}$/.test(row.c) ? row.c : ""
+  if (code) {
+    const wrap = document.createElement("span")
+    wrap.style.display = "inline-flex"
+    wrap.style.alignItems = "center"
+    wrap.style.gap = ".4rem"
+    wrap.append(flagImage(code), document.createTextNode(countryName(code)))
+    add("Country", "", wrap)
+  }
+  add("Region", row.r)
+  add("City", row.ci)
+  add("Timezone", row.tz)
+  add("Browser", row.br)
+  add("Operating system", row.os)
+  add("Device", row.dv)
+  if (typeof row.vp === "boolean") {
+    const dt = document.createElement("dt")
+    dt.textContent = "VPN / proxy"
+    const dd = document.createElement("dd")
+    dd.textContent = row.vp ? "Detected" : "Not detected"
+    dd.className = row.vp ? "vpn-yes" : "vpn-no"
+    facts.append(dt, dd)
+  }
+  add("First seen", Number.isFinite(row.f) ? new Date(row.f).toLocaleString() : "")
+  add("Last seen", Number.isFinite(row.l) ? `${new Date(row.l).toLocaleString()} (${ago(row.l)})` : "")
+  add("Visits", Number.isFinite(row.v) ? Number(row.v).toLocaleString() : "")
+}
+
+function showProfile(id) {
+  const row = latestVisitors[id]
+  if (!row || !isVisitor(row)) return
+  const code = /^[A-Z]{2}$/.test(row.c) ? row.c : ""
+  const flag = $("profile-flag")
+  flag.hidden = !code
+  if (code) {
+    flag.src = flagUrl(code)
+    flag.alt = countryName(code)
+  }
+  $("profile-name").textContent = String(row.n).slice(0, 60)
+  const place = [row.ci, row.r, code ? countryName(code) : ""].filter(Boolean).join(", ")
+  $("profile-loc").textContent = place
+  profileFacts(row)
+  const fp = $("profile-fp")
+  try {
+    fp.textContent = JSON.stringify(JSON.parse(row.fp), null, 2)
+  } catch {
+    fp.textContent = row.fp || "No fingerprint recorded."
+  }
+  const dialog = $("profile")
+  dialog.style.setProperty("--a", Number.isFinite(row.a) ? Number(row.a) % 360 : 210)
+  dialog.style.setProperty("--b", Number.isFinite(row.b) ? Number(row.b) % 360 : 280)
+  if (!dialog.open) dialog.showModal()
 }
 
 function checkComment(raw) {
@@ -857,10 +1163,25 @@ function startParticles() {
 
 function bindUi() {
   const about = $("about")
+  const profile = $("profile")
   $("search").addEventListener("input", event => setFilter(event.target.value))
   $("about-open").addEventListener("click", () => about.showModal())
   $("about-close").addEventListener("click", () => about.close())
   about.addEventListener("click", event => { if (event.target === about) about.close() })
+  $("profile-close").addEventListener("click", () => profile.close())
+  profile.addEventListener("click", event => { if (event.target === profile) profile.close() })
+  const openProfile = target => {
+    const card = target.closest(".card")
+    if (card && card.dataset.id) showProfile(card.dataset.id)
+  }
+  $("grid").addEventListener("click", event => openProfile(event.target))
+  $("grid").addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return
+    const card = event.target.closest(".card")
+    if (!card) return
+    event.preventDefault()
+    showProfile(card.dataset.id)
+  })
   $("grid").addEventListener("pointermove", event => {
     const card = event.target.closest(".card")
     if (!card) return
@@ -888,7 +1209,23 @@ async function main() {
   palette.a = visitor.hueA
   palette.b = visitor.hueB
   $("you").textContent = visitor.name
-  if (visitor.country) $("where").replaceChildren(flagImage(visitor.country), document.createTextNode(countryName(visitor.country)))
+  const place = [visitor.city, visitor.region, visitor.country ? countryName(visitor.country) : ""].filter(Boolean).join(", ")
+  if (place) $("where").replaceChildren(...(visitor.country ? [flagImage(visitor.country)] : []), document.createTextNode(place))
+  const meta = $("meta")
+  meta.replaceChildren()
+  const tag = (label, value, cls) => {
+    if (!value) return
+    const span = document.createElement("span")
+    span.className = cls ? `tag ${cls}` : "tag"
+    span.append(document.createTextNode(label), document.createElement("b"))
+    span.lastChild.textContent = String(value)
+    meta.append(span)
+  }
+  tag("", visitor.device)
+  tag("", visitor.browser)
+  tag("", visitor.os)
+  tag("", visitor.timezone)
+  tag("VPN", visitor.vpn ? "detected" : "none", visitor.vpn ? "vpn" : "safe")
   document.documentElement.style.setProperty("--a", visitor.hueA)
   document.documentElement.style.setProperty("--b", visitor.hueB)
   document.title = visitor.name
