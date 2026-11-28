@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://api.iconify.design" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2300d4ff%27/%3E%3Cstop offset=%271%27 stop-color=%27%23b300ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27url(%23g)%27/%3E%3C/svg%3E">
 <title>Visitor</title>
 <style>
@@ -16,6 +17,8 @@
   --muted: #a4a4c2;
   --radius: 14px;
   --gap: 10px;
+  --glass: hsl(0 0% 100% / .07);
+  --edge: hsl(0 0% 100% / .15);
   --a: 210;
   --b: 280;
   color-scheme: dark;
@@ -37,6 +40,7 @@ body {
 @keyframes float1 { 50% { transform: translate(18vw, 12vh) scale(1.2); } }
 @keyframes float2 { 50% { transform: translate(-16vw, 18vh) scale(.85); } }
 @keyframes float3 { 50% { transform: translate(10vw, -20vh) scale(1.15); } }
+@keyframes sweep { to { transform: translateX(100%); } }
 
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .5; }
@@ -52,7 +56,7 @@ body {
 }
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-main { width: min(1200px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 3vw, 1.8rem) 0 2rem; }
+main { width: min(1280px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 3vw, 1.8rem) 0 2rem; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .stats { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pill {
@@ -61,8 +65,8 @@ main { width: min(1200px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 
   gap: .45rem;
   padding: .35rem .8rem;
   border-radius: 999px;
-  background: hsl(0 0% 100% / .07);
-  border: 1px solid hsl(0 0% 100% / .14);
+  background: var(--glass);
+  border: 1px solid var(--edge);
   backdrop-filter: blur(8px);
   font-size: .8rem;
   color: var(--muted);
@@ -77,12 +81,13 @@ main { width: min(1200px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 
   mask: var(--src) center / contain no-repeat;
 }
 .icon-info { --src: url("https://cdn.jsdelivr.net/npm/lucide-static@0.469.0/icons/info.svg"); }
-.about-open, .about-close {
+.about-open, .about-close, .post {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: .5rem;
   min-height: 44px;
-  padding: 0 1rem;
+  padding: 0 1.1rem;
   border-radius: 999px;
   border: 1px solid hsl(0 0% 100% / .2);
   background: hsl(0 0% 100% / .08);
@@ -92,11 +97,13 @@ main { width: min(1200px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 
   font-weight: 600;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: background .2s ease, transform .2s ease;
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
 }
-.about-open:hover, .about-close:hover { background: hsl(var(--a) 80% 45% / .45); transform: translateY(-1px); }
-.about-open:active, .about-close:active { transform: none; }
-.about-open:focus-visible, .about-close:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+.about-open:hover, .about-close:hover, .post:not(:disabled):hover { background: hsl(var(--a) 80% 45% / .5); transform: translateY(-1px); }
+.about-open:active, .about-close:active, .post:active { transform: none; }
+.about-open:focus-visible, .about-close:focus-visible, .post:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+.post { background: linear-gradient(120deg, hsl(var(--a) 85% 40%), hsl(var(--b) 85% 45%)); }
+.post:disabled { opacity: .45; cursor: not-allowed; }
 dialog { margin: auto; width: min(92vw, 380px); padding: 0; border: 0; border-radius: 18px; background: transparent; color: var(--text); }
 dialog[open] { animation: rise .3s ease both; }
 dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px); }
@@ -113,7 +120,7 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
   animation: drift 8s ease-in-out infinite;
   font-size: 1.05rem;
 }
-.you { margin: clamp(.9rem, 3vw, 1.5rem) 0 1rem; }
+.you { margin: clamp(.9rem, 3vw, 1.4rem) 0 1rem; }
 .you small { color: var(--muted); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
 .you strong {
   display: block;
@@ -129,6 +136,9 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
   color: transparent;
   animation: drift 5s ease-in-out infinite;
 }
+.where { display: flex; align-items: center; gap: .45rem; margin-top: .35rem; color: var(--muted); font-size: .85rem; min-height: 1.4rem; }
+.flag { width: 16px; height: 16px; flex: none; border-radius: 50%; object-fit: cover; }
+.layout { display: grid; gap: 1.1rem; grid-template-columns: minmax(0, 1fr); }
 .bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
 .bar input {
   flex: 1;
@@ -137,35 +147,67 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
   min-height: 40px;
   padding: 0 .9rem;
   border-radius: 999px;
-  border: 1px solid hsl(0 0% 100% / .16);
-  background: hsl(0 0% 100% / .07);
+  border: 1px solid var(--edge);
+  background: var(--glass);
   color: var(--text);
   font: inherit;
   backdrop-filter: blur(8px);
 }
-.bar input:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+.bar input:focus-visible, .say:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
 .bar span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.regions { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .4rem; margin-bottom: .5rem; scrollbar-width: thin; }
+.regions[hidden] { display: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  flex: none;
+  min-height: 36px;
+  padding: 0 .8rem;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.chip:hover { background: hsl(var(--a) 80% 45% / .45); transform: translateY(-1px); }
+.chip:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
 .status { min-height: 1.3rem; margin-bottom: .5rem; color: var(--muted); font-size: .8rem; }
-.status[data-tone="error"] { color: #ffb4b4; }
-.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: var(--gap); }
+.status[data-tone="error"], .note-line[data-tone="error"] { color: #ffb4b4; }
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: var(--gap); }
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: .1rem;
+  gap: .15rem;
   padding: .6rem .8rem;
   border-radius: var(--radius);
   background: linear-gradient(120deg, hsl(var(--a) 85% 33%), hsl(var(--b) 85% 38%), hsl(var(--a) 85% 33%));
   background-size: 260% 260%;
-  border: 1px solid hsl(0 0% 100% / .16);
+  border: 1px solid var(--edge);
   animation: rise .4s ease both, drift 11s ease-in-out infinite;
   animation-delay: 0s, calc(var(--a) * -.04s);
   transition: transform .2s ease, box-shadow .2s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 58px;
+  contain-intrinsic-size: auto 60px;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), hsl(0 0% 100% / .26), transparent 65%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
 }
 .card[hidden] { display: none; }
 .card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 26px hsl(var(--a) 90% 45% / .4); }
+.card:hover::before { opacity: 1; }
 .card.fresh { animation: rise .4s ease both, drift 11s ease-in-out infinite, pulse 1.4s ease 3; }
 .card.me::after {
   content: "";
@@ -181,9 +223,77 @@ dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px)
   pointer-events: none;
 }
 .name { font-weight: 700; font-size: .88rem; line-height: 1.25; overflow-wrap: anywhere; }
-.info { display: flex; justify-content: space-between; gap: .4rem; font-size: .7rem; color: hsl(0 0% 100% / .82); }
+.info { display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-size: .7rem; color: hsl(0 0% 100% / .85); }
+.left { display: inline-flex; align-items: center; gap: .35rem; }
+.flag[hidden] { display: none; }
 .empty { grid-column: 1 / -1; color: var(--muted); padding: 1.5rem 0; }
-footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 64ch; }
+
+.wall {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: .9rem;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: hsl(0 0% 100% / .05);
+  backdrop-filter: blur(14px);
+  min-width: 0;
+}
+.wall h2 { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.say {
+  width: 100%;
+  min-height: 72px;
+  padding: .65rem .8rem;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: hsl(0 0% 0% / .25);
+  color: var(--text);
+  font: inherit;
+  resize: none;
+}
+.say::placeholder { color: var(--muted); }
+.tokens { display: flex; flex-wrap: wrap; gap: .3rem; min-height: 1.6rem; }
+.tok { padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; background: hsl(150 70% 40% / .3); border: 1px solid hsl(150 70% 55% / .5); }
+.tok.bad { background: hsl(0 80% 50% / .35); border-color: hsl(0 85% 65% / .6); text-decoration: line-through; }
+.note-line { min-height: 1.2rem; color: var(--muted); font-size: .78rem; }
+.compose-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.compose-row small { color: var(--muted); font-size: .75rem; }
+.bank summary { cursor: pointer; color: var(--muted); font-size: .8rem; min-height: 32px; display: flex; align-items: center; }
+.bank summary:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+.words { display: flex; flex-wrap: wrap; gap: .3rem; max-height: 170px; overflow: auto; padding: .4rem 0; }
+.words button {
+  padding: .15rem .55rem;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  color: var(--text);
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.words button:hover { background: hsl(var(--a) 80% 45% / .45); }
+.words button:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); }
+.notes { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .5rem; overflow: auto; max-height: 60dvh; padding-right: .2rem; }
+.note {
+  padding: .6rem .8rem;
+  border-radius: 12px;
+  border-left: 3px solid hsl(var(--a) 90% 62%);
+  background: linear-gradient(120deg, hsl(var(--a) 60% 20% / .6), hsl(var(--b) 60% 24% / .45));
+  animation: rise .4s ease both;
+}
+.note.fresh { animation: rise .4s ease both, pulse 1.4s ease 3; }
+.note header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .72rem; color: hsl(0 0% 100% / .8); }
+.note header span:first-child { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.note p { margin-top: .2rem; font-size: .92rem; overflow-wrap: anywhere; }
+.note p::first-letter { text-transform: uppercase; }
+footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 70ch; }
+
+@media (min-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+  .wall { position: sticky; top: .75rem; max-height: calc(100dvh - 1.5rem); }
+  .notes { max-height: none; flex: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -200,20 +310,44 @@ footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 
     <div class="stats">
       <div class="pill"><output id="visits">0</output>visits</div>
       <div class="pill"><output id="unique">0</output>visitors</div>
+      <div class="pill"><output id="regions-count">0</output>countries</div>
     </div>
     <button class="about-open" id="about-open" type="button"><span class="icon icon-info" aria-hidden="true"></span>What is this</button>
   </header>
   <section class="you" aria-live="polite">
     <small>You are</small>
     <strong id="you">Reading the signals</strong>
+    <div class="where" id="where"></div>
   </section>
-  <div class="bar">
-    <input id="search" type="search" placeholder="Find a name" autocomplete="off" aria-label="Find a visitor by name">
-    <span id="shown"></span>
+  <div class="layout">
+    <section aria-label="Visitors">
+      <div class="bar">
+        <input id="search" type="search" placeholder="Find a name or country" autocomplete="off" aria-label="Find a visitor by name or country">
+        <span id="shown"></span>
+      </div>
+      <div class="regions" id="regions" hidden></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+    </section>
+    <aside class="wall" aria-label="Comment wall">
+      <h2>Wall</h2>
+      <form id="composer" autocomplete="off" novalidate>
+        <textarea class="say" id="say" maxlength="100" rows="2" placeholder="Build a message from the friendly word list" aria-label="Comment"></textarea>
+        <div class="tokens" id="tokens" aria-hidden="true"></div>
+        <p class="note-line" id="note" role="status" aria-live="polite"></p>
+        <div class="compose-row">
+          <small id="count">0 / 100</small>
+          <button class="post" id="post" type="submit" disabled>Post</button>
+        </div>
+      </form>
+      <details class="bank">
+        <summary>Word list</summary>
+        <div class="words" id="words"></div>
+      </details>
+      <ul class="notes" id="notes"></ul>
+    </aside>
   </div>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-  <ul class="grid" id="grid"></ul>
-  <footer>Names come from a one-way hash of browser traits and network address. The address itself is never stored or shown. Repeat visits count once every 30 minutes.</footer>
+  <footer>Names come from a one-way hash of browser traits and network address. Only your country is shared, never the address. Comments accept only a fixed list of friendly words, and the database itself rejects anything else. Repeat visits count once every 30 minutes.</footer>
 </main>
 <dialog id="about" aria-label="What is this">
   <div class="about-body">
@@ -228,33 +362,59 @@ const CONFIG = {
   cooldownMs: 1800000,
   joinAttempts: 6,
   joinRetryMs: 4300,
-  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"]
+  commentAttempts: 3,
+  commentRetryMs: 3200,
+  commentCooldownMs: 30000,
+  commentLimit: 50,
+  commentMaxLength: 100,
+  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"],
+  geoSources: ["https://www.cloudflare.com/cdn-cgi/trace", "https://api.country.is/"]
 }
 
+const SAFE_WORDS = "a about absolutely again all also always am amazing amber and animated animation animations arctic are art artistic as awesome back badger be beacon best better blazing boss brave bright brilliant build built but by bye calm can champion cheers cipher clean clever cobalt code coding color colorful colors comet comment comments community congrats congratulations cool cosmic could creative crimson crystal curious cyber day definitely design designed developer did different do does done dragon dream dreams drifter each earth echo effort electric ember energy enjoy enjoyed enjoying epic evening every everybody everyone excellent experiment falcon fantastic fascinating fast favorite favourite feature features feel feels first flower flowers folks for forest fox fresh friendly from frozen fun funny future galaxy game genius gentle get glacier glad glow glowing go going golden good got gradient gradients great greetings guys had haha happy has have hawk hello here hero hey hi hooray how i idea ideas impressive in indeed inspired inspiring interesting internet is it its ivory jade job joy joyful just keep kind kindness koala last laugh laughing learn learned learning legend legendary let lets light lights like liked look looks lot lots lotus lovely lunar lynx made magic magical make making mantis many meteor misty moon more morning mountain much music my mysterious mystic name names nebula neon new next nice night nimble ninja nova now obsidian ocean of ok okay on or orbit original otter our page panda peace pegasus people perfect phoenix pilot pixel planet power project proud quantum quasar quick radiant rainbow random ranger raven read reading really respect result results river rover saw scarlet sea see shiny silent simple site sky smart smile smooth so solar song songs sonic space sparrow sphinx star stars stellar strong stuff style stylish sun super superb support sure surprising swift team thank thanks that the theme there these thing things this those tiger time titan to today too top totally tree truly try turbo unique universe update updates use velvet very vibe vibes violet visit visited visiting visitor visitors voyager wall was we web website weekend welcome well what wild will winner with wizard wolf wonderful work working works world would wow yay yeah yes yeti you your zephyr".split(" ")
 const ADJECTIVES = ["Neon", "Crimson", "Velvet", "Cosmic", "Electric", "Silent", "Golden", "Lunar", "Solar", "Frozen", "Blazing", "Mystic", "Quantum", "Hidden", "Radiant", "Swift", "Cobalt", "Amber", "Violet", "Turbo", "Phantom", "Stellar", "Ember", "Crystal", "Arctic", "Rogue", "Nimble", "Savage", "Gentle", "Wild", "Cyber", "Ivory", "Obsidian", "Scarlet", "Jade", "Sonic", "Nova", "Misty", "Brave", "Pixel"]
 const NOUNS = ["Falcon", "Panda", "Comet", "Wizard", "Tiger", "Nebula", "Raven", "Dragon", "Otter", "Phoenix", "Lynx", "Orbit", "Badger", "Voyager", "Fox", "Titan", "Kraken", "Sparrow", "Cipher", "Wolf", "Meteor", "Pilot", "Koala", "Specter", "Drifter", "Hawk", "Glacier", "Ninja", "Mantis", "Pegasus", "Quasar", "Yeti", "Cobra", "Beacon", "Lotus", "Rover", "Sphinx", "Ranger", "Echo", "Zephyr"]
 
 const DATABASE = CONFIG.dbUrl.trim().replace(/\/+$/, "")
+const SAFE = new Set(SAFE_WORDS)
+const IP_PATTERN = /(?:^ip=|"ip":")([^"\n]+)/m
+const COUNTRY_PATTERN = /(?:^loc=|"country":")([A-Z]{2})/m
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
 const $ = id => document.getElementById(id)
 const now = { ".sv": "timestamp" }
 const increment = { ".sv": { increment: 1 } }
 const palette = { a: 210, b: 280 }
 const cards = new Map()
+const notes = new Map()
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const flagUrl = code => `https://api.iconify.design/circle-flags/${code.toLowerCase()}.svg`
 let selfId = ""
 let filter = ""
 let loaded = false
+let notesLoaded = false
+let ready = false
+let sending = false
+let nextPostAt = 0
+let latestVisitors = {}
+
+function countryName(code) {
+  try {
+    return regionNames.of(code) || code
+  } catch {
+    return code
+  }
+}
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("")
 }
 
-async function fetchIp() {
-  for (const source of CONFIG.ipSources) {
+async function lookup(sources, pattern) {
+  for (const source of sources) {
     try {
       const response = await fetch(source, { signal: AbortSignal.timeout(3000) })
-      const match = (await response.text()).match(/(?:^ip=|"ip":")([^"\n]+)/m)
+      const match = (await response.text()).match(pattern)
       if (match) return match[1]
     } catch {
       continue
@@ -270,8 +430,9 @@ function gpuRenderer() {
 }
 
 async function identify() {
+  const [ip, country] = await Promise.all([lookup(CONFIG.ipSources, IP_PATTERN), lookup(CONFIG.geoSources, COUNTRY_PATTERN)])
   const traits = [
-    await fetchIp(),
+    ip,
     navigator.userAgent,
     navigator.language,
     navigator.languages?.join(","),
@@ -289,6 +450,7 @@ async function identify() {
   const hueA = pick(40, 43) % 360
   return {
     id,
+    country: country === "XX" ? "" : country,
     name: `${ADJECTIVES[pick(32, 36) % ADJECTIVES.length]} ${NOUNS[pick(36, 40) % NOUNS.length]} ${id.slice(0, 8).toUpperCase()}`,
     hueA,
     hueB: (hueA + 50 + pick(43, 45) % 140) % 360
@@ -296,10 +458,10 @@ async function identify() {
 }
 
 const remote = {
-  async call(path, method, body) {
+  async call(path, method, body, query = "") {
     let response
     try {
-      response = await fetch(`${DATABASE}/${path}.json`, {
+      response = await fetch(`${DATABASE}/${path}.json${query}`, {
         method,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(10000)
@@ -318,6 +480,7 @@ const remote = {
   },
   async create(visitor, onRetry) {
     const record = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 }
+    if (visitor.country) record.c = visitor.country
     for (let attempt = 1; attempt <= CONFIG.joinAttempts; attempt++) {
       try {
         await this.call("", "PATCH", { [`visitors/${visitor.id}`]: record, gate: now })
@@ -333,18 +496,34 @@ const remote = {
     const known = await this.call(`visitors/${visitor.id}`, "GET")
     if (!known) return this.create(visitor, onRetry)
     if (Date.now() - known.l < CONFIG.cooldownMs) return
+    const update = { l: now, v: increment }
+    if (visitor.country && !known.c) update.c = visitor.country
     try {
-      await this.call(`visitors/${visitor.id}`, "PATCH", { l: now, v: increment })
+      await this.call(`visitors/${visitor.id}`, "PATCH", update)
     } catch (error) {
       if (error.status !== 401) throw error
     }
   },
   async load() {
     return (await this.call("visitors", "GET")) || {}
+  },
+  async loadNotes() {
+    return (await this.call("comments", "GET", undefined, `?orderBy=%22t%22&limitToLast=${CONFIG.commentLimit}`)) || {}
+  },
+  async comment(visitorId, text) {
+    const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => (byte % 36).toString(36)).join("")
+    for (let attempt = 1; attempt <= CONFIG.commentAttempts; attempt++) {
+      try {
+        await this.call("", "PATCH", { [`comments/${key}`]: { u: visitorId, w: text, t: now }, [`cooldown/${visitorId}`]: now, cgate: now })
+        return
+      } catch (error) {
+        if (error.status !== 401) throw error
+        if (attempt === CONFIG.commentAttempts) throw new Error("Too soon, or the wall is busy. Try again in a moment.")
+        await sleep(CONFIG.commentRetryMs + Math.random() * 2000)
+      }
+    }
   }
 }
-
-const store = remote
 
 function tween(element, target) {
   const from = Number(element.dataset.value || 0)
@@ -366,6 +545,16 @@ function ago(timestamp) {
   return `${Math.floor(seconds / size)}${label} ago`
 }
 
+function flagImage(code) {
+  const image = new Image(16, 16)
+  image.className = "flag"
+  image.alt = ""
+  image.decoding = "async"
+  image.src = flagUrl(code)
+  image.addEventListener("error", () => { image.hidden = true })
+  return image
+}
+
 function createCard() {
   const element = document.createElement("li")
   element.className = "card"
@@ -373,15 +562,28 @@ function createCard() {
   name.className = "name"
   const info = document.createElement("div")
   info.className = "info"
+  const left = document.createElement("span")
+  left.className = "left"
+  const flag = new Image(16, 16)
+  flag.className = "flag"
+  flag.alt = ""
+  flag.decoding = "async"
+  flag.hidden = true
+  flag.addEventListener("error", () => { flag.hidden = true })
   const visits = document.createElement("span")
   const seen = document.createElement("span")
-  info.append(visits, seen)
+  left.append(flag, visits)
+  info.append(left, seen)
   element.append(name, info)
-  return { element, name, visits, seen, key: "" }
+  return { element, name, flag, visits, seen, key: "", code: "" }
 }
 
 function isVisitor(row) {
   return typeof row.n === "string" && [row.a, row.b, row.l, row.v].every(Number.isFinite)
+}
+
+function isNote(row) {
+  return typeof row.u === "string" && typeof row.w === "string" && Number.isFinite(row.t)
 }
 
 function applyFilter() {
@@ -393,13 +595,39 @@ function applyFilter() {
   $("shown").textContent = `${shown.toLocaleString()} of ${cards.size.toLocaleString()}`
 }
 
+function setFilter(value) {
+  $("search").value = value
+  filter = value.trim().toLowerCase()
+  applyFilter()
+}
+
+function renderRegions(rows) {
+  const counts = new Map()
+  for (const row of rows) if (/^[A-Z]{2}$/.test(row.c)) counts.set(row.c, (counts.get(row.c) || 0) + 1)
+  tween($("regions-count"), counts.size)
+  const top = [...counts].sort((first, second) => second[1] - first[1]).slice(0, 14)
+  $("regions").hidden = !top.length
+  $("regions").replaceChildren(...top.map(([code, total]) => {
+    const chip = document.createElement("button")
+    chip.type = "button"
+    chip.className = "chip"
+    chip.title = countryName(code)
+    chip.setAttribute("aria-label", `${countryName(code)}, ${total}`)
+    chip.append(flagImage(code), document.createTextNode(`${code} ${total}`))
+    chip.addEventListener("click", () => setFilter(countryName(code)))
+    return chip
+  }))
+}
+
 function render(visitors) {
-  const rows = Object.entries(visitors && typeof visitors === "object" ? visitors : {})
+  latestVisitors = visitors && typeof visitors === "object" ? visitors : {}
+  const rows = Object.entries(latestVisitors)
     .map(([id, visitor]) => ({ id, ...visitor }))
     .filter(isVisitor)
     .sort((first, second) => second.l - first.l)
   tween($("unique"), rows.length)
   tween($("visits"), rows.reduce((sum, row) => sum + (Number(row.v) || 0), 0))
+  renderRegions(rows)
   const keep = new Set(rows.map(row => row.id))
   for (const [id, card] of cards) {
     if (keep.has(id)) continue
@@ -418,11 +646,18 @@ function render(visitors) {
         setTimeout(() => card.element.classList.remove("fresh"), 4500)
       }
     }
+    const code = /^[A-Z]{2}$/.test(row.c) ? row.c : ""
+    if (card.code !== code) {
+      card.code = code
+      card.flag.hidden = !code
+      if (code) card.flag.src = flagUrl(code)
+      card.flag.title = code ? countryName(code) : ""
+    }
     card.element.style.setProperty("--a", Number(row.a) % 360)
     card.element.style.setProperty("--b", Number(row.b) % 360)
     card.element.classList.toggle("me", row.id === selfId)
     card.name.textContent = String(row.n).slice(0, 60)
-    card.key = card.name.textContent.toLowerCase()
+    card.key = `${card.name.textContent} ${code ? countryName(code) : ""}`.toLowerCase()
     card.visits.textContent = `${Number(row.v).toLocaleString()} ${row.v === 1 ? "visit" : "visits"}`
     card.seen.textContent = ago(row.l)
     if (grid.children[index] !== card.element) grid.insertBefore(card.element, grid.children[index] || null)
@@ -430,6 +665,126 @@ function render(visitors) {
   if (!rows.length) grid.innerHTML = '<li class="empty">No visitors yet.</li>'
   loaded = true
   applyFilter()
+}
+
+function createNote() {
+  const element = document.createElement("li")
+  element.className = "note"
+  const head = document.createElement("header")
+  const who = document.createElement("span")
+  const seen = document.createElement("span")
+  head.append(who, seen)
+  const text = document.createElement("p")
+  element.append(head, text)
+  return { element, who, seen, text }
+}
+
+function renderNotes(comments) {
+  const rows = Object.entries(comments && typeof comments === "object" ? comments : {})
+    .map(([id, note]) => ({ id, ...note }))
+    .filter(isNote)
+    .sort((first, second) => second.t - first.t)
+  const keep = new Set(rows.map(row => row.id))
+  for (const [id, note] of notes) {
+    if (keep.has(id)) continue
+    note.element.remove()
+    notes.delete(id)
+  }
+  const list = $("notes")
+  rows.forEach((row, index) => {
+    let note = notes.get(row.id)
+    if (!note) {
+      note = createNote()
+      notes.set(row.id, note)
+      if (notesLoaded) {
+        note.element.classList.add("fresh")
+        setTimeout(() => note.element.classList.remove("fresh"), 4500)
+      }
+    }
+    const author = latestVisitors[row.u]
+    const known = author && isVisitor(author)
+    note.element.style.setProperty("--a", known ? Number(author.a) % 360 : 210)
+    note.element.style.setProperty("--b", known ? Number(author.b) % 360 : 280)
+    note.who.replaceChildren()
+    if (known && /^[A-Z]{2}$/.test(author.c)) note.who.append(flagImage(author.c))
+    note.who.append(document.createTextNode(known ? String(author.n).slice(0, 60) : "Visitor"))
+    note.seen.textContent = ago(row.t)
+    note.text.textContent = row.w.slice(0, CONFIG.commentMaxLength)
+    if (list.children[index] !== note.element) list.insertBefore(note.element, list.children[index] || null)
+  })
+  if (!rows.length && !list.querySelector(".empty")) list.innerHTML = '<li class="empty">Nothing here yet. Be the first.</li>'
+  if (rows.length) list.querySelector(".empty")?.remove()
+  notesLoaded = true
+}
+
+function checkComment(raw) {
+  const text = raw.toLowerCase().replace(/\s+/g, " ").trim()
+  const end = /[.!?]$/.test(text) ? text.slice(-1) : ""
+  const body = (end ? text.slice(0, -1) : text).trimEnd()
+  const words = body ? body.split(" ") : []
+  const bad = words.filter(word => !SAFE.has(word))
+  const full = body + end
+  return { text: full, words, bad, ok: words.length > 0 && !bad.length && full.length <= CONFIG.commentMaxLength }
+}
+
+function setNote(message, tone = "") {
+  const line = $("note")
+  line.textContent = message
+  line.dataset.tone = tone
+}
+
+function updateComposer() {
+  const result = checkComment($("say").value)
+  $("count").textContent = `${$("say").value.length} / ${CONFIG.commentMaxLength}`
+  $("tokens").replaceChildren(...result.words.map(word => {
+    const token = document.createElement("span")
+    token.className = SAFE.has(word) ? "tok" : "tok bad"
+    token.textContent = word
+    return token
+  }))
+  const waiting = Math.ceil((nextPostAt - Date.now()) / 1000)
+  const post = $("post")
+  post.disabled = !ready || sending || !result.ok || waiting > 0
+  post.textContent = waiting > 0 ? `Wait ${waiting}s` : "Post"
+  if (result.bad.length) setNote("Not in the word list. Pick words from the list below.", "error")
+  else if (!ready) setNote(DATABASE.startsWith("https://") ? "Joining the log" : "")
+  else if (document.activeElement === $("say") || $("say").value) setNote("")
+  return result
+}
+
+async function submitComment(event) {
+  event.preventDefault()
+  const result = updateComposer()
+  if (!result.ok || sending || !ready) return
+  sending = true
+  updateComposer()
+  try {
+    await remote.comment(selfId, result.text)
+    $("say").value = ""
+    nextPostAt = Date.now() + CONFIG.commentCooldownMs
+    setNote("Posted")
+    await refresh()
+  } catch (error) {
+    setNote(error.message, "error")
+  }
+  sending = false
+  updateComposer()
+}
+
+function buildWordBank() {
+  const say = $("say")
+  $("words").replaceChildren(...[...SAFE].sort().map(word => {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.textContent = word
+    button.addEventListener("click", () => {
+      if (`${say.value.trim()} ${word}`.trim().length > CONFIG.commentMaxLength) return
+      say.value = `${say.value.trim()} ${word}`.trim()
+      say.focus()
+      updateComposer()
+    })
+    return button
+  }))
 }
 
 function setStatus(message, tone = "") {
@@ -440,7 +795,9 @@ function setStatus(message, tone = "") {
 
 async function refresh() {
   try {
-    render(await store.load())
+    const [visitors, comments] = await Promise.all([remote.load(), remote.loadNotes()])
+    render(visitors)
+    renderNotes(comments)
   } catch (error) {
     setStatus(`Could not load the log. ${error.message}`, "error")
   }
@@ -500,24 +857,38 @@ function startParticles() {
 
 function bindUi() {
   const about = $("about")
-  $("search").addEventListener("input", event => {
-    filter = event.target.value.trim().toLowerCase()
-    applyFilter()
-  })
+  $("search").addEventListener("input", event => setFilter(event.target.value))
   $("about-open").addEventListener("click", () => about.showModal())
   $("about-close").addEventListener("click", () => about.close())
   about.addEventListener("click", event => { if (event.target === about) about.close() })
+  $("grid").addEventListener("pointermove", event => {
+    const card = event.target.closest(".card")
+    if (!card) return
+    const box = card.getBoundingClientRect()
+    card.style.setProperty("--mx", `${event.clientX - box.left}px`)
+    card.style.setProperty("--my", `${event.clientY - box.top}px`)
+  }, { passive: true })
+  $("say").addEventListener("input", updateComposer)
+  $("say").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) $("composer").requestSubmit()
+    if (event.key === "Enter") event.preventDefault()
+  })
+  $("composer").addEventListener("submit", submitComment)
+  buildWordBank()
+  setInterval(() => { if (nextPostAt > Date.now() || sending) updateComposer() }, 500)
 }
 
 async function main() {
   startParticles()
   bindUi()
+  updateComposer()
   $("grid").innerHTML = '<li class="empty">Loading visitors</li>'
   const visitor = await identify()
   selfId = visitor.id
   palette.a = visitor.hueA
   palette.b = visitor.hueB
   $("you").textContent = visitor.name
+  if (visitor.country) $("where").replaceChildren(flagImage(visitor.country), document.createTextNode(countryName(visitor.country)))
   document.documentElement.style.setProperty("--a", visitor.hueA)
   document.documentElement.style.setProperty("--b", visitor.hueB)
   document.title = visitor.name
@@ -529,8 +900,10 @@ async function main() {
   setStatus("Joining the log")
   refresh()
   try {
-    await store.register(visitor, attempt => setStatus(`The log is busy, retrying (${attempt}/${CONFIG.joinAttempts - 1})`))
+    await remote.register(visitor, attempt => setStatus(`The log is busy, retrying (${attempt}/${CONFIG.joinAttempts - 1})`))
     setStatus("")
+    ready = true
+    updateComposer()
   } catch (error) {
     setStatus(`Could not record this visit. ${error.message}`, "error")
   }
