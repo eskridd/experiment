@@ -2,27 +2,23 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "gate": {
+      ".write": "newData.exists()",
+      ".validate": "newData.isNumber() && newData.val() === now && newData.val() >= (data.exists() ? data.val() + 4000 : 0)"
+    },
     "visitors": {
       ".read": true,
-      ".indexOn": ["l"],
       "$id": {
         ".write": "newData.exists()",
-        ".validate": "newData.hasChildren(['n', 'a', 'b', 'f', 'l', 'v'])",
-        "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 360" },
-        "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 360" },
-        "f": { ".validate": "newData.isNumber() && (!data.exists() || data.val() === newData.val())" },
-        "l": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "v": { ".validate": "newData.isNumber() && newData.val() >= 1" },
+        ".validate": "$id.matches(/^[0-9a-f]{32}$/) && newData.hasChildren(['n', 'a', 'b', 'f', 'l', 'v']) && (data.exists() || newData.parent().parent().child('gate').val() === now)",
+        "n": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z][a-z]+ [A-Z][a-z]+ [0-9A-F]{8}$/) && newData.val().endsWith($id.substring(0, 8).toUpperCase()) && (!data.exists() || data.val() === newData.val())" },
+        "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 360 && (!data.exists() || data.val() === newData.val())" },
+        "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 360 && (!data.exists() || data.val() === newData.val())" },
+        "f": { ".validate": "newData.isNumber() && (data.exists() ? data.val() === newData.val() : newData.val() === now)" },
+        "l": { ".validate": "newData.isNumber() && newData.val() === now && (!data.exists() || newData.val() >= data.val() + 1800000)" },
+        "v": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)" },
         "$other": { ".validate": false }
       }
-    },
-    "meta": {
-      ".read": true,
-      ".write": "newData.exists()",
-      "visits": { ".validate": "newData.isNumber()" },
-      "unique": { ".validate": "newData.isNumber()" },
-      "$other": { ".validate": false }
     }
   }
 }
