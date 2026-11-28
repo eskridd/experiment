@@ -4,132 +4,244 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Visitor Log</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<title>Visitor</title>
 <style>
 @property --h { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 :root {
-  --bg: #07070d;
-  --text: #f4f4fb;
-  --muted: #a9a9c4;
-  --radius: 18px;
-  --gap: clamp(10px, 2vw, 18px);
+  --bg: #05050b;
+  --text: #f5f5ff;
+  --muted: #a4a4c2;
+  --radius: 14px;
+  --gap: 10px;
   --a: 210;
   --b: 280;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
-html, body { min-height: 100%; }
 body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
-  font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  animation: spin 40s linear infinite;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(55% 45% at 15% 10%, hsl(calc(var(--h) + 0) 85% 32% / .55), transparent),
-    radial-gradient(50% 45% at 90% 20%, hsl(calc(var(--h) + 120) 85% 34% / .45), transparent),
-    radial-gradient(60% 50% at 50% 100%, hsl(calc(var(--h) + 240) 85% 30% / .5), transparent);
+  font: 400 .95rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  animation: spin 50s linear infinite;
 }
 @keyframes spin { to { --h: 360; } }
-@keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes turn { to { --angle: 360deg; } }
+@keyframes drift { 50% { background-position: 100% 50%; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 hsl(var(--a) 100% 70% / .7); } 50% { box-shadow: 0 0 0 8px hsl(var(--a) 100% 70% / 0); } }
+@keyframes float1 { 50% { transform: translate(18vw, 12vh) scale(1.2); } }
+@keyframes float2 { 50% { transform: translate(-16vw, 18vh) scale(.85); } }
+@keyframes float3 { 50% { transform: translate(10vw, -20vh) scale(1.15); } }
 
-main { width: min(1100px, 100% - 2rem); margin: 0 auto; padding: clamp(2rem, 6vw, 4.5rem) 0 3rem; }
-.eyebrow { color: var(--muted); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
-h1 { font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 500; color: var(--muted); margin-top: .5rem; }
-.hero-name {
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .5; }
+.blob:nth-child(1) { top: -15%; left: -10%; background: hsl(calc(var(--h) + 0) 90% 38%); animation: float1 22s ease-in-out infinite; }
+.blob:nth-child(2) { top: 10%; right: -15%; background: hsl(calc(var(--h) + 130) 90% 40%); animation: float2 28s ease-in-out infinite; }
+.blob:nth-child(3) { bottom: -20%; left: 25%; background: hsl(calc(var(--h) + 250) 90% 36%); animation: float3 25s ease-in-out infinite; }
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(hsl(0 0% 100% / .05) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / .05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 75%);
+}
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+main { width: min(1200px, 100% - 1.5rem); margin: 0 auto; padding: clamp(.9rem, 3vw, 1.8rem) 0 2rem; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.stats { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  background: hsl(0 0% 100% / .07);
+  border: 1px solid hsl(0 0% 100% / .14);
+  backdrop-filter: blur(8px);
+  font-size: .8rem;
+  color: var(--muted);
+}
+.pill output { color: var(--text); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+.icon-info { --src: url("https://cdn.jsdelivr.net/npm/lucide-static@0.469.0/icons/info.svg"); }
+.about-open, .about-close {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid hsl(0 0% 100% / .2);
+  background: hsl(0 0% 100% / .08);
+  color: var(--text);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .2s ease, transform .2s ease;
+}
+.about-open:hover, .about-close:hover { background: hsl(var(--a) 80% 45% / .45); transform: translateY(-1px); }
+.about-open:active, .about-close:active { transform: none; }
+.about-open:focus-visible, .about-close:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+dialog { margin: auto; width: min(92vw, 380px); padding: 0; border: 0; border-radius: 18px; background: transparent; color: var(--text); }
+dialog[open] { animation: rise .3s ease both; }
+dialog::backdrop { background: hsl(240 30% 4% / .72); backdrop-filter: blur(6px); }
+.about-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.4rem;
+  border-radius: 18px;
+  border: 1px solid hsl(0 0% 100% / .22);
+  background: linear-gradient(120deg, hsl(var(--a) 70% 18%), hsl(var(--b) 70% 24%), hsl(var(--a) 70% 18%));
+  background-size: 260% 260%;
+  animation: drift 8s ease-in-out infinite;
+  font-size: 1.05rem;
+}
+.you { margin: clamp(.9rem, 3vw, 1.5rem) 0 1rem; }
+.you small { color: var(--muted); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
+.you strong {
   display: block;
-  margin-top: .25rem;
-  font-size: clamp(2rem, 9vw, 4.5rem);
+  font-size: clamp(1.7rem, 7vw, 3rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
-  background: linear-gradient(100deg, hsl(var(--a) 95% 65%), hsl(var(--b) 95% 70%), hsl(var(--a) 95% 65%));
-  background-size: 250% 100%;
+  background: linear-gradient(100deg, hsl(var(--a) 100% 68%), hsl(var(--b) 100% 72%), hsl(calc(var(--a) + 60) 100% 70%), hsl(var(--a) 100% 68%));
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: drift 6s ease-in-out infinite;
+  animation: drift 5s ease-in-out infinite;
 }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: clamp(1.5rem, 4vw, 2.5rem) 0; }
-.stat {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border-radius: var(--radius);
-  background: hsl(0 0% 100% / .06);
-  border: 1px solid hsl(0 0% 100% / .12);
-  backdrop-filter: blur(10px);
+.bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+.bar input {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  min-height: 40px;
+  padding: 0 .9rem;
+  border-radius: 999px;
+  border: 1px solid hsl(0 0% 100% / .16);
+  background: hsl(0 0% 100% / .07);
+  color: var(--text);
+  font: inherit;
+  backdrop-filter: blur(8px);
 }
-.stat output { display: block; font-size: clamp(1.8rem, 7vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.stat span { color: var(--muted); font-size: .85rem; }
-h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: .9rem; }
-.status { min-height: 1.5rem; margin-bottom: .9rem; color: var(--muted); font-size: .9rem; }
+.bar input:focus-visible { outline: 2px solid hsl(var(--a) 100% 70%); outline-offset: 2px; }
+.bar span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.status { min-height: 1.3rem; margin-bottom: .5rem; color: var(--muted); font-size: .8rem; }
 .status[data-tone="error"] { color: #ffb4b4; }
-.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--gap); }
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: var(--gap); }
 .card {
   position: relative;
-  min-height: 112px;
-  padding: 1rem 1.1rem;
-  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: .75rem;
-  background: linear-gradient(120deg, hsl(var(--a) 85% 34%), hsl(var(--b) 85% 38%), hsl(var(--a) 85% 34%));
-  background-size: 240% 240%;
-  animation: rise .5s ease both, drift 9s ease-in-out infinite;
-  border: 1px solid hsl(0 0% 100% / .18);
+  gap: .1rem;
+  padding: .6rem .8rem;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, hsl(var(--a) 85% 33%), hsl(var(--b) 85% 38%), hsl(var(--a) 85% 33%));
+  background-size: 260% 260%;
+  border: 1px solid hsl(0 0% 100% / .16);
+  animation: rise .4s ease both, drift 11s ease-in-out infinite;
+  animation-delay: 0s, calc(var(--a) * -.04s);
   transition: transform .2s ease, box-shadow .2s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
 }
-.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px hsl(var(--a) 85% 40% / .35); }
-.card.me { outline: 2px solid #fff; outline-offset: 3px; }
-.name { font-weight: 700; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
-.info { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: hsl(0 0% 100% / .85); }
-.badge { position: absolute; top: .6rem; right: .6rem; padding: .1rem .55rem; border-radius: 999px; background: #fff; color: #111; font-size: .7rem; font-weight: 700; }
-.card:not(.me) .badge { display: none; }
-.card.me .name { padding-right: 3rem; }
-.empty { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; }
-footer { margin-top: 2.5rem; color: var(--muted); font-size: .8rem; max-width: 62ch; }
+.card[hidden] { display: none; }
+.card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 26px hsl(var(--a) 90% 45% / .4); }
+.card.fresh { animation: rise .4s ease both, drift 11s ease-in-out infinite, pulse 1.4s ease 3; }
+.card.me::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), #fff, hsl(var(--a) 100% 70%), hsl(var(--b) 100% 70%), #fff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: turn 3s linear infinite;
+  pointer-events: none;
+}
+.name { font-weight: 700; font-size: .88rem; line-height: 1.25; overflow-wrap: anywhere; }
+.info { display: flex; justify-content: space-between; gap: .4rem; font-size: .7rem; color: hsl(0 0% 100% / .82); }
+.empty { grid-column: 1 / -1; color: var(--muted); padding: 1.5rem 0; }
+footer { margin-top: 1.5rem; color: var(--muted); font-size: .75rem; max-width: 64ch; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true">
+  <div class="blob"></div><div class="blob"></div><div class="blob"></div>
+  <div class="grid-lines"></div>
+  <canvas id="fx"></canvas>
+</div>
 <main>
-  <p class="eyebrow">Visitor log</p>
-  <h1>You are known here as <strong class="hero-name" id="you">Reading the signals</strong></h1>
-  <section class="stats" aria-label="Totals">
-    <div class="stat"><output id="visits">0</output><span>Total visits</span></div>
-    <div class="stat"><output id="unique">0</output><span>Unique visitors</span></div>
+  <header class="top">
+    <div class="stats">
+      <div class="pill"><output id="visits">0</output>visits</div>
+      <div class="pill"><output id="unique">0</output>visitors</div>
+    </div>
+    <button class="about-open" id="about-open" type="button"><span class="icon icon-info" aria-hidden="true"></span>What is this</button>
+  </header>
+  <section class="you" aria-live="polite">
+    <small>You are</small>
+    <strong id="you">Reading the signals</strong>
   </section>
-  <h2>Recent visitors</h2>
+  <div class="bar">
+    <input id="search" type="search" placeholder="Find a name" autocomplete="off" aria-label="Find a visitor by name">
+    <span id="shown"></span>
+  </div>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <ul class="grid" id="grid"></ul>
-  <footer>Names come from a one-way hash of browser traits and network address. The address itself is never stored or shown.</footer>
+  <footer>Names come from a one-way hash of browser traits and network address. The address itself is never stored or shown. Repeat visits count once every 30 minutes.</footer>
 </main>
+<dialog id="about" aria-label="What is this">
+  <div class="about-body">
+    <p>This is just a experiment to see something, this is anonymous experiment, but nothing to worry.</p>
+    <button class="about-close" id="about-close" type="button">Close</button>
+  </div>
+</dialog>
 <script>
 const CONFIG = {
   dbUrl: "",
-  listSize: 60,
-  pollMs: 10000,
-  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"],
-  localKey: "visitor-log-demo"
+  pollMs: 15000,
+  cooldownMs: 1800000,
+  joinAttempts: 6,
+  joinRetryMs: 4300,
+  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"]
 }
 
 const ADJECTIVES = ["Neon", "Crimson", "Velvet", "Cosmic", "Electric", "Silent", "Golden", "Lunar", "Solar", "Frozen", "Blazing", "Mystic", "Quantum", "Hidden", "Radiant", "Swift", "Cobalt", "Amber", "Violet", "Turbo", "Phantom", "Stellar", "Ember", "Crystal", "Arctic", "Rogue", "Nimble", "Savage", "Gentle", "Wild", "Cyber", "Ivory", "Obsidian", "Scarlet", "Jade", "Sonic", "Nova", "Misty", "Brave", "Pixel"]
 const NOUNS = ["Falcon", "Panda", "Comet", "Wizard", "Tiger", "Nebula", "Raven", "Dragon", "Otter", "Phoenix", "Lynx", "Orbit", "Badger", "Voyager", "Fox", "Titan", "Kraken", "Sparrow", "Cipher", "Wolf", "Meteor", "Pilot", "Koala", "Specter", "Drifter", "Hawk", "Glacier", "Ninja", "Mantis", "Pegasus", "Quasar", "Yeti", "Cobra", "Beacon", "Lotus", "Rover", "Sphinx", "Ranger", "Echo", "Zephyr"]
 
 const $ = id => document.getElementById(id)
-const emptyState = () => ({ visitors: {}, meta: { unique: 0, visits: 0 } })
 const now = { ".sv": "timestamp" }
 const increment = { ".sv": { increment: 1 } }
+const palette = { a: 210, b: 280 }
+const cards = new Map()
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+let selfId = ""
+let filter = ""
+let loaded = false
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
@@ -171,71 +283,58 @@ async function identify() {
   ]
   const hash = await sha256(traits.join("|"))
   const pick = (from, to) => parseInt(hash.slice(from, to), 16)
+  const id = hash.slice(0, 32)
+  const hueA = pick(40, 43) % 360
   return {
-    id: hash.slice(0, 32),
-    name: `${ADJECTIVES[pick(32, 36) % ADJECTIVES.length]} ${NOUNS[pick(36, 40) % NOUNS.length]} ${hash.slice(40, 46).toUpperCase()}`,
-    hueA: pick(46, 49) % 360,
-    hueB: (pick(46, 49) + 50 + pick(49, 51) % 140) % 360
+    id,
+    name: `${ADJECTIVES[pick(32, 36) % ADJECTIVES.length]} ${NOUNS[pick(36, 40) % NOUNS.length]} ${id.slice(0, 8).toUpperCase()}`,
+    hueA,
+    hueB: (hueA + 50 + pick(43, 45) % 140) % 360
   }
 }
 
 const remote = {
-  async call(path, method, body, query = "") {
-    const response = await fetch(`${CONFIG.dbUrl}/${path}.json${query}`, {
+  async call(path, method, body) {
+    const response = await fetch(`${CONFIG.dbUrl}/${path}.json`, {
       method,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(10000)
     })
-    if (!response.ok) throw new Error(`Database responded with ${response.status}`)
+    if (!response.ok) {
+      const error = new Error(`Database responded with ${response.status}`)
+      error.status = response.status
+      throw error
+    }
     return response.json()
+  },
+  async create(visitor) {
+    const record = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 }
+    for (let attempt = 1; attempt <= CONFIG.joinAttempts; attempt++) {
+      try {
+        await this.call("", "PATCH", { [`visitors/${visitor.id}`]: record, gate: now })
+        return
+      } catch (error) {
+        if (error.status !== 401 || attempt === CONFIG.joinAttempts) throw error
+        await sleep(CONFIG.joinRetryMs + Math.random() * 3000)
+      }
+    }
   },
   async register(visitor) {
     const known = await this.call(`visitors/${visitor.id}`, "GET")
-    if (known) {
-      await this.call(`visitors/${visitor.id}`, "PATCH", { l: now, v: increment })
-      await this.call("meta", "PATCH", { visits: increment })
-      return
-    }
-    await this.call(`visitors/${visitor.id}`, "PUT", { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 })
-    await this.call("meta", "PATCH", { visits: increment, unique: increment })
-  },
-  async load() {
-    const query = `?orderBy=%22l%22&limitToLast=${CONFIG.listSize}`
-    const [visitors, meta] = await Promise.all([this.call("visitors", "GET", undefined, query), this.call("meta", "GET")])
-    return { visitors: visitors || {}, meta: meta || { unique: 0, visits: 0 } }
-  }
-}
-
-const local = {
-  read() {
+    if (!known) return this.create(visitor)
+    if (Date.now() - known.l < CONFIG.cooldownMs) return
     try {
-      return JSON.parse(localStorage.getItem(CONFIG.localKey)) || emptyState()
-    } catch {
-      return emptyState()
+      await this.call(`visitors/${visitor.id}`, "PATCH", { l: now, v: increment })
+    } catch (error) {
+      if (error.status !== 401) throw error
     }
-  },
-  async register(visitor) {
-    const state = this.read()
-    const stamp = Date.now()
-    const known = state.visitors[visitor.id]
-    state.meta.visits++
-    if (known) {
-      known.l = stamp
-      known.v++
-    } else {
-      state.meta.unique++
-      state.visitors[visitor.id] = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: stamp, l: stamp, v: 1 }
-    }
-    localStorage.setItem(CONFIG.localKey, JSON.stringify(state))
   },
   async load() {
-    return this.read()
+    return (await this.call("visitors", "GET")) || {}
   }
 }
 
-const store = CONFIG.dbUrl ? remote : local
-const cards = new Map()
-let selfId = ""
+const store = remote
 
 function tween(element, target) {
   const from = Number(element.dataset.value || 0)
@@ -243,7 +342,7 @@ function tween(element, target) {
   element.dataset.value = target
   const start = performance.now()
   const step = time => {
-    const progress = Math.min(1, (time - start) / 700)
+    const progress = Math.min(1, (time - start) / 800)
     element.textContent = Math.round(from + (target - from) * (1 - (1 - progress) ** 3)).toLocaleString()
     if (progress < 1) requestAnimationFrame(step)
   }
@@ -253,8 +352,7 @@ function tween(element, target) {
 function ago(timestamp) {
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000))
   if (seconds < 60) return "just now"
-  const units = [[86400, "d"], [3600, "h"], [60, "m"]]
-  const [size, label] = units.find(([size]) => seconds >= size)
+  const [size, label] = [[86400, "d"], [3600, "h"], [60, "m"]].find(([size]) => seconds >= size) || [60, "m"]
   return `${Math.floor(seconds / size)}${label} ago`
 }
 
@@ -263,25 +361,35 @@ function createCard() {
   element.className = "card"
   const name = document.createElement("span")
   name.className = "name"
-  const badge = document.createElement("span")
-  badge.className = "badge"
-  badge.textContent = "You"
   const info = document.createElement("div")
   info.className = "info"
   const visits = document.createElement("span")
   const seen = document.createElement("span")
   info.append(visits, seen)
-  element.append(name, badge, info)
-  return { element, name, visits, seen }
+  element.append(name, info)
+  return { element, name, visits, seen, key: "" }
 }
 
-function render({ visitors, meta }) {
-  tween($("visits"), Number(meta.visits) || 0)
-  tween($("unique"), Number(meta.unique) || 0)
-  const rows = Object.entries(visitors)
+function isVisitor(row) {
+  return typeof row.n === "string" && [row.a, row.b, row.l, row.v].every(Number.isFinite)
+}
+
+function applyFilter() {
+  let shown = 0
+  for (const card of cards.values()) {
+    card.element.hidden = Boolean(filter) && !card.key.includes(filter)
+    if (!card.element.hidden) shown++
+  }
+  $("shown").textContent = `${shown.toLocaleString()} of ${cards.size.toLocaleString()}`
+}
+
+function render(visitors) {
+  const rows = Object.entries(visitors && typeof visitors === "object" ? visitors : {})
     .map(([id, visitor]) => ({ id, ...visitor }))
+    .filter(isVisitor)
     .sort((first, second) => second.l - first.l)
-    .slice(0, CONFIG.listSize)
+  tween($("unique"), rows.length)
+  tween($("visits"), rows.reduce((sum, row) => sum + (Number(row.v) || 0), 0))
   const keep = new Set(rows.map(row => row.id))
   for (const [id, card] of cards) {
     if (keep.has(id)) continue
@@ -289,25 +397,29 @@ function render({ visitors, meta }) {
     cards.delete(id)
   }
   const grid = $("grid")
+  grid.querySelector(".empty")?.remove()
   rows.forEach((row, index) => {
     let card = cards.get(row.id)
     if (!card) {
       card = createCard()
       cards.set(row.id, card)
+      if (loaded) {
+        card.element.classList.add("fresh")
+        setTimeout(() => card.element.classList.remove("fresh"), 4500)
+      }
     }
     card.element.style.setProperty("--a", Number(row.a) % 360)
     card.element.style.setProperty("--b", Number(row.b) % 360)
     card.element.classList.toggle("me", row.id === selfId)
     card.name.textContent = String(row.n).slice(0, 60)
+    card.key = card.name.textContent.toLowerCase()
     card.visits.textContent = `${Number(row.v).toLocaleString()} ${row.v === 1 ? "visit" : "visits"}`
     card.seen.textContent = ago(row.l)
     if (grid.children[index] !== card.element) grid.insertBefore(card.element, grid.children[index] || null)
   })
-  if (!rows.length) {
-    grid.innerHTML = '<li class="empty">No visitors yet.</li>'
-  } else {
-    grid.querySelector(".empty")?.remove()
-  }
+  if (!rows.length) grid.innerHTML = '<li class="empty">No visitors yet.</li>'
+  loaded = true
+  applyFilter()
 }
 
 function setStatus(message, tone = "") {
@@ -319,23 +431,96 @@ function setStatus(message, tone = "") {
 async function refresh() {
   try {
     render(await store.load())
-    if (CONFIG.dbUrl) setStatus("")
   } catch (error) {
-    setStatus(`Could not reach the database. ${error.message}`, "error")
+    setStatus(`Could not load the log. ${error.message}`, "error")
   }
 }
 
+function startParticles() {
+  const canvas = $("fx")
+  const context = canvas.getContext("2d")
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  let width = 0
+  let height = 0
+  let dots = []
+  const resize = () => {
+    const ratio = Math.min(devicePixelRatio || 1, 2)
+    width = innerWidth
+    height = innerHeight
+    canvas.width = width * ratio
+    canvas.height = height * ratio
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    dots = Array.from({ length: Math.min(70, Math.round(width * height / 16000)) }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - .5) * .4,
+      vy: (Math.random() - .5) * .4
+    }))
+  }
+  const frame = time => {
+    context.clearRect(0, 0, width, height)
+    const hue = (palette.a + time / 40) % 360
+    for (const dot of dots) {
+      if (!calm) {
+        dot.x = (dot.x + dot.vx + width) % width
+        dot.y = (dot.y + dot.vy + height) % height
+      }
+      context.fillStyle = `hsl(${hue} 100% 75% / .8)`
+      context.beginPath()
+      context.arc(dot.x, dot.y, 1.6, 0, 6.2832)
+      context.fill()
+    }
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const distance = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y)
+        if (distance > 120) continue
+        context.strokeStyle = `hsl(${(hue + 60) % 360} 100% 70% / ${(1 - distance / 120) * .3})`
+        context.beginPath()
+        context.moveTo(dots[i].x, dots[i].y)
+        context.lineTo(dots[j].x, dots[j].y)
+        context.stroke()
+      }
+    }
+    if (!calm) requestAnimationFrame(frame)
+  }
+  addEventListener("resize", resize)
+  resize()
+  requestAnimationFrame(frame)
+}
+
+function bindUi() {
+  const about = $("about")
+  $("search").addEventListener("input", event => {
+    filter = event.target.value.trim().toLowerCase()
+    applyFilter()
+  })
+  $("about-open").addEventListener("click", () => about.showModal())
+  $("about-close").addEventListener("click", () => about.close())
+  about.addEventListener("click", event => { if (event.target === about) about.close() })
+}
+
 async function main() {
-  if (!CONFIG.dbUrl) setStatus("Demo mode. The log lives in this browser only. Set dbUrl to share it with every visitor.")
+  startParticles()
+  bindUi()
   $("grid").innerHTML = '<li class="empty">Loading visitors</li>'
   const visitor = await identify()
   selfId = visitor.id
+  palette.a = visitor.hueA
+  palette.b = visitor.hueB
   $("you").textContent = visitor.name
   document.documentElement.style.setProperty("--a", visitor.hueA)
   document.documentElement.style.setProperty("--b", visitor.hueB)
-  document.title = `${visitor.name} | Visitor Log`
+  document.title = visitor.name
+  if (!CONFIG.dbUrl) {
+    $("grid").innerHTML = '<li class="empty">Not connected. Set dbUrl in index.html to your Firebase Realtime Database URL.</li>'
+    setStatus("No database configured, so nothing is counted.", "error")
+    return
+  }
+  setStatus("Joining the log")
+  refresh()
   try {
     await store.register(visitor)
+    setStatus("")
   } catch (error) {
     setStatus(`Could not record this visit. ${error.message}`, "error")
   }
