@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Visitor Log</title>
+<style>
+@property --h { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root {
+  --bg: #07070d;
+  --text: #f4f4fb;
+  --muted: #a9a9c4;
+  --radius: 18px;
+  --gap: clamp(10px, 2vw, 18px);
+  --a: 210;
+  --b: 280;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  animation: spin 40s linear infinite;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55% 45% at 15% 10%, hsl(calc(var(--h) + 0) 85% 32% / .55), transparent),
+    radial-gradient(50% 45% at 90% 20%, hsl(calc(var(--h) + 120) 85% 34% / .45), transparent),
+    radial-gradient(60% 50% at 50% 100%, hsl(calc(var(--h) + 240) 85% 30% / .5), transparent);
+}
+@keyframes spin { to { --h: 360; } }
+@keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+
+main { width: min(1100px, 100% - 2rem); margin: 0 auto; padding: clamp(2rem, 6vw, 4.5rem) 0 3rem; }
+.eyebrow { color: var(--muted); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
+h1 { font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 500; color: var(--muted); margin-top: .5rem; }
+.hero-name {
+  display: block;
+  margin-top: .25rem;
+  font-size: clamp(2rem, 9vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  background: linear-gradient(100deg, hsl(var(--a) 95% 65%), hsl(var(--b) 95% 70%), hsl(var(--a) 95% 65%));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: drift 6s ease-in-out infinite;
+}
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: clamp(1.5rem, 4vw, 2.5rem) 0; }
+.stat {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: var(--radius);
+  background: hsl(0 0% 100% / .06);
+  border: 1px solid hsl(0 0% 100% / .12);
+  backdrop-filter: blur(10px);
+}
+.stat output { display: block; font-size: clamp(1.8rem, 7vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: .85rem; }
+h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: .9rem; }
+.status { min-height: 1.5rem; margin-bottom: .9rem; color: var(--muted); font-size: .9rem; }
+.status[data-tone="error"] { color: #ffb4b4; }
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--gap); }
+.card {
+  position: relative;
+  min-height: 112px;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .75rem;
+  background: linear-gradient(120deg, hsl(var(--a) 85% 34%), hsl(var(--b) 85% 38%), hsl(var(--a) 85% 34%));
+  background-size: 240% 240%;
+  animation: rise .5s ease both, drift 9s ease-in-out infinite;
+  border: 1px solid hsl(0 0% 100% / .18);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px hsl(var(--a) 85% 40% / .35); }
+.card.me { outline: 2px solid #fff; outline-offset: 3px; }
+.name { font-weight: 700; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.info { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: hsl(0 0% 100% / .85); }
+.badge { position: absolute; top: .6rem; right: .6rem; padding: .1rem .55rem; border-radius: 999px; background: #fff; color: #111; font-size: .7rem; font-weight: 700; }
+.card:not(.me) .badge { display: none; }
+.card.me .name { padding-right: 3rem; }
+.empty { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; }
+footer { margin-top: 2.5rem; color: var(--muted); font-size: .8rem; max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Visitor log</p>
+  <h1>You are known here as <strong class="hero-name" id="you">Reading the signals</strong></h1>
+  <section class="stats" aria-label="Totals">
+    <div class="stat"><output id="visits">0</output><span>Total visits</span></div>
+    <div class="stat"><output id="unique">0</output><span>Unique visitors</span></div>
+  </section>
+  <h2>Recent visitors</h2>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <ul class="grid" id="grid"></ul>
+  <footer>Names come from a one-way hash of browser traits and network address. The address itself is never stored or shown.</footer>
+</main>
+<script>
+const CONFIG = {
+  dbUrl: "",
+  listSize: 60,
+  pollMs: 10000,
+  ipSources: ["https://api.ipify.org?format=json", "https://www.cloudflare.com/cdn-cgi/trace"],
+  localKey: "visitor-log-demo"
+}
+
+const ADJECTIVES = ["Neon", "Crimson", "Velvet", "Cosmic", "Electric", "Silent", "Golden", "Lunar", "Solar", "Frozen", "Blazing", "Mystic", "Quantum", "Hidden", "Radiant", "Swift", "Cobalt", "Amber", "Violet", "Turbo", "Phantom", "Stellar", "Ember", "Crystal", "Arctic", "Rogue", "Nimble", "Savage", "Gentle", "Wild", "Cyber", "Ivory", "Obsidian", "Scarlet", "Jade", "Sonic", "Nova", "Misty", "Brave", "Pixel"]
+const NOUNS = ["Falcon", "Panda", "Comet", "Wizard", "Tiger", "Nebula", "Raven", "Dragon", "Otter", "Phoenix", "Lynx", "Orbit", "Badger", "Voyager", "Fox", "Titan", "Kraken", "Sparrow", "Cipher", "Wolf", "Meteor", "Pilot", "Koala", "Specter", "Drifter", "Hawk", "Glacier", "Ninja", "Mantis", "Pegasus", "Quasar", "Yeti", "Cobra", "Beacon", "Lotus", "Rover", "Sphinx", "Ranger", "Echo", "Zephyr"]
+
+const $ = id => document.getElementById(id)
+const emptyState = () => ({ visitors: {}, meta: { unique: 0, visits: 0 } })
+const now = { ".sv": "timestamp" }
+const increment = { ".sv": { increment: 1 } }
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("")
+}
+
+async function fetchIp() {
+  for (const source of CONFIG.ipSources) {
+    try {
+      const response = await fetch(source, { signal: AbortSignal.timeout(3000) })
+      const match = (await response.text()).match(/(?:^ip=|"ip":")([^"\n]+)/m)
+      if (match) return match[1]
+    } catch {
+      continue
+    }
+  }
+  return ""
+}
+
+function gpuRenderer() {
+  const gl = document.createElement("canvas").getContext("webgl")
+  const info = gl && gl.getExtension("WEBGL_debug_renderer_info")
+  return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ""
+}
+
+async function identify() {
+  const traits = [
+    await fetchIp(),
+    navigator.userAgent,
+    navigator.language,
+    navigator.languages?.join(","),
+    navigator.platform,
+    navigator.hardwareConcurrency,
+    navigator.deviceMemory,
+    navigator.maxTouchPoints,
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+    `${screen.width}x${screen.height}x${screen.colorDepth}@${devicePixelRatio}`,
+    gpuRenderer()
+  ]
+  const hash = await sha256(traits.join("|"))
+  const pick = (from, to) => parseInt(hash.slice(from, to), 16)
+  return {
+    id: hash.slice(0, 32),
+    name: `${ADJECTIVES[pick(32, 36) % ADJECTIVES.length]} ${NOUNS[pick(36, 40) % NOUNS.length]} ${hash.slice(40, 46).toUpperCase()}`,
+    hueA: pick(46, 49) % 360,
+    hueB: (pick(46, 49) + 50 + pick(49, 51) % 140) % 360
+  }
+}
+
+const remote = {
+  async call(path, method, body, query = "") {
+    const response = await fetch(`${CONFIG.dbUrl}/${path}.json${query}`, {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(8000)
+    })
+    if (!response.ok) throw new Error(`Database responded with ${response.status}`)
+    return response.json()
+  },
+  async register(visitor) {
+    const known = await this.call(`visitors/${visitor.id}`, "GET")
+    if (known) {
+      await this.call(`visitors/${visitor.id}`, "PATCH", { l: now, v: increment })
+      await this.call("meta", "PATCH", { visits: increment })
+      return
+    }
+    await this.call(`visitors/${visitor.id}`, "PUT", { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 })
+    await this.call("meta", "PATCH", { visits: increment, unique: increment })
+  },
+  async load() {
+    const query = `?orderBy=%22l%22&limitToLast=${CONFIG.listSize}`
+    const [visitors, meta] = await Promise.all([this.call("visitors", "GET", undefined, query), this.call("meta", "GET")])
+    return { visitors: visitors || {}, meta: meta || { unique: 0, visits: 0 } }
+  }
+}
+
+const local = {
+  read() {
+    try {
+      return JSON.parse(localStorage.getItem(CONFIG.localKey)) || emptyState()
+    } catch {
+      return emptyState()
+    }
+  },
+  async register(visitor) {
+    const state = this.read()
+    const stamp = Date.now()
+    const known = state.visitors[visitor.id]
+    state.meta.visits++
+    if (known) {
+      known.l = stamp
+      known.v++
+    } else {
+      state.meta.unique++
+      state.visitors[visitor.id] = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: stamp, l: stamp, v: 1 }
+    }
+    localStorage.setItem(CONFIG.localKey, JSON.stringify(state))
+  },
+  async load() {
+    return this.read()
+  }
+}
+
+const store = CONFIG.dbUrl ? remote : local
+const cards = new Map()
+let selfId = ""
+
+function tween(element, target) {
+  const from = Number(element.dataset.value || 0)
+  if (from === target) return
+  element.dataset.value = target
+  const start = performance.now()
+  const step = time => {
+    const progress = Math.min(1, (time - start) / 700)
+    element.textContent = Math.round(from + (target - from) * (1 - (1 - progress) ** 3)).toLocaleString()
+    if (progress < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+function ago(timestamp) {
+  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000))
+  if (seconds < 60) return "just now"
+  const units = [[86400, "d"], [3600, "h"], [60, "m"]]
+  const [size, label] = units.find(([size]) => seconds >= size)
+  return `${Math.floor(seconds / size)}${label} ago`
+}
+
+function createCard() {
+  const element = document.createElement("li")
+  element.className = "card"
+  const name = document.createElement("span")
+  name.className = "name"
+  const badge = document.createElement("span")
+  badge.className = "badge"
+  badge.textContent = "You"
+  const info = document.createElement("div")
+  info.className = "info"
+  const visits = document.createElement("span")
+  const seen = document.createElement("span")
+  info.append(visits, seen)
+  element.append(name, badge, info)
+  return { element, name, visits, seen }
+}
+
+function render({ visitors, meta }) {
+  tween($("visits"), Number(meta.visits) || 0)
+  tween($("unique"), Number(meta.unique) || 0)
+  const rows = Object.entries(visitors)
+    .map(([id, visitor]) => ({ id, ...visitor }))
+    .sort((first, second) => second.l - first.l)
+    .slice(0, CONFIG.listSize)
+  const keep = new Set(rows.map(row => row.id))
+  for (const [id, card] of cards) {
+    if (keep.has(id)) continue
+    card.element.remove()
+    cards.delete(id)
+  }
+  const grid = $("grid")
+  rows.forEach((row, index) => {
+    let card = cards.get(row.id)
+    if (!card) {
+      card = createCard()
+      cards.set(row.id, card)
+    }
+    card.element.style.setProperty("--a", Number(row.a) % 360)
+    card.element.style.setProperty("--b", Number(row.b) % 360)
+    card.element.classList.toggle("me", row.id === selfId)
+    card.name.textContent = String(row.n).slice(0, 60)
+    card.visits.textContent = `${Number(row.v).toLocaleString()} ${row.v === 1 ? "visit" : "visits"}`
+    card.seen.textContent = ago(row.l)
+    if (grid.children[index] !== card.element) grid.insertBefore(card.element, grid.children[index] || null)
+  })
+  if (!rows.length) {
+    grid.innerHTML = '<li class="empty">No visitors yet.</li>'
+  } else {
+    grid.querySelector(".empty")?.remove()
+  }
+}
+
+function setStatus(message, tone = "") {
+  const status = $("status")
+  status.textContent = message
+  status.dataset.tone = tone
+}
+
+async function refresh() {
+  try {
+    render(await store.load())
+    if (CONFIG.dbUrl) setStatus("")
+  } catch (error) {
+    setStatus(`Could not reach the database. ${error.message}`, "error")
+  }
+}
+
+async function main() {
+  if (!CONFIG.dbUrl) setStatus("Demo mode. The log lives in this browser only. Set dbUrl to share it with every visitor.")
+  $("grid").innerHTML = '<li class="empty">Loading visitors</li>'
+  const visitor = await identify()
+  selfId = visitor.id
+  $("you").textContent = visitor.name
+  document.documentElement.style.setProperty("--a", visitor.hueA)
+  document.documentElement.style.setProperty("--b", visitor.hueB)
+  document.title = `${visitor.name} | Visitor Log`
+  try {
+    await store.register(visitor)
+  } catch (error) {
+    setStatus(`Could not record this visit. ${error.message}`, "error")
+  }
+  await refresh()
+  setInterval(() => { if (!document.hidden) refresh() }, CONFIG.pollMs)
+}
+
+main()
+</script>
+</body>
+</html>
