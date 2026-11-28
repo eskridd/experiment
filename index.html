@@ -233,6 +233,7 @@ const CONFIG = {
 const ADJECTIVES = ["Neon", "Crimson", "Velvet", "Cosmic", "Electric", "Silent", "Golden", "Lunar", "Solar", "Frozen", "Blazing", "Mystic", "Quantum", "Hidden", "Radiant", "Swift", "Cobalt", "Amber", "Violet", "Turbo", "Phantom", "Stellar", "Ember", "Crystal", "Arctic", "Rogue", "Nimble", "Savage", "Gentle", "Wild", "Cyber", "Ivory", "Obsidian", "Scarlet", "Jade", "Sonic", "Nova", "Misty", "Brave", "Pixel"]
 const NOUNS = ["Falcon", "Panda", "Comet", "Wizard", "Tiger", "Nebula", "Raven", "Dragon", "Otter", "Phoenix", "Lynx", "Orbit", "Badger", "Voyager", "Fox", "Titan", "Kraken", "Sparrow", "Cipher", "Wolf", "Meteor", "Pilot", "Koala", "Specter", "Drifter", "Hawk", "Glacier", "Ninja", "Mantis", "Pegasus", "Quasar", "Yeti", "Cobra", "Beacon", "Lotus", "Rover", "Sphinx", "Ranger", "Echo", "Zephyr"]
 
+const DATABASE = CONFIG.dbUrl.trim().replace(/\/+$/, "")
 const $ = id => document.getElementById(id)
 const now = { ".sv": "timestamp" }
 const increment = { ".sv": { increment: 1 } }
@@ -295,19 +296,26 @@ async function identify() {
 
 const remote = {
   async call(path, method, body) {
-    const response = await fetch(`${CONFIG.dbUrl}/${path}.json`, {
-      method,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(10000)
-    })
+    let response
+    try {
+      response = await fetch(`${DATABASE}/${path}.json`, {
+        method,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(10000)
+      })
+    } catch {
+      throw new Error("Cannot reach the database. Check that dbUrl is correct and not blocked.")
+    }
     if (!response.ok) {
-      const error = new Error(`Database responded with ${response.status}`)
+      const detail = (await response.json().catch(() => ({}))).error || ""
+      const hints = { 401: "Rules refused this request. Publish database.rules.json in the Firebase console.", 404: "Database not found. Check dbUrl." }
+      const error = new Error(`${hints[response.status] || "Database error."} (${response.status} ${detail})`.trim())
       error.status = response.status
       throw error
     }
     return response.json()
   },
-  async create(visitor) {
+  async create(visitor, onRetry) {
     const record = { n: visitor.name, a: visitor.hueA, b: visitor.hueB, f: now, l: now, v: 1 }
     for (let attempt = 1; attempt <= CONFIG.joinAttempts; attempt++) {
       try {
@@ -315,13 +323,14 @@ const remote = {
         return
       } catch (error) {
         if (error.status !== 401 || attempt === CONFIG.joinAttempts) throw error
+        onRetry(attempt)
         await sleep(CONFIG.joinRetryMs + Math.random() * 3000)
       }
     }
   },
-  async register(visitor) {
+  async register(visitor, onRetry) {
     const known = await this.call(`visitors/${visitor.id}`, "GET")
-    if (!known) return this.create(visitor)
+    if (!known) return this.create(visitor, onRetry)
     if (Date.now() - known.l < CONFIG.cooldownMs) return
     try {
       await this.call(`visitors/${visitor.id}`, "PATCH", { l: now, v: increment })
@@ -511,15 +520,15 @@ async function main() {
   document.documentElement.style.setProperty("--a", visitor.hueA)
   document.documentElement.style.setProperty("--b", visitor.hueB)
   document.title = visitor.name
-  if (!CONFIG.dbUrl) {
-    $("grid").innerHTML = '<li class="empty">Not connected. Set dbUrl in index.html to your Firebase Realtime Database URL.</li>'
+  if (!DATABASE.startsWith("https://")) {
+    $("grid").innerHTML = '<li class="empty">Not connected. Set dbUrl in index.html to your Firebase Realtime Database URL, starting with https://.</li>'
     setStatus("No database configured, so nothing is counted.", "error")
     return
   }
   setStatus("Joining the log")
   refresh()
   try {
-    await store.register(visitor)
+    await store.register(visitor, attempt => setStatus(`The log is busy, retrying (${attempt}/${CONFIG.joinAttempts - 1})`))
     setStatus("")
   } catch (error) {
     setStatus(`Could not record this visit. ${error.message}`, "error")
